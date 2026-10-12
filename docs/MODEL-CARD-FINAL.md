@@ -163,7 +163,8 @@ additional rights.
   [the-shop/MLXFW-Qwen3.8-Flash-Next-Heretic-Q8_0](https://huggingface.co/the-shop/MLXFW-Qwen3.8-Flash-Next-Heretic-Q8_0)
 - MLX 8-bit of the same weights, for TensorFold with SSD expert streaming:
   [the-shop/MLXFW-Qwen3.8-Flash-Next-Heretic-MLX-8bit](https://huggingface.co/the-shop/MLXFW-Qwen3.8-Flash-Next-Heretic-MLX-8bit).
-  On [the-shop/TensorFold](https://github.com/the-shop/TensorFold) v0.3.0 with the opt-in
+  On [the-shop/TensorFold](https://github.com/the-shop/TensorFold) v0.3.0 (MIT with Apache-2.0
+  portions) with the opt-in
   `TF_PREFILL_LAYER_MAJOR=1`, a cold 24K-token prompt took 33-39 s against 292-323 s on v0.2.0
   (2026-10-12, M5 Max 128 GB, identical tokens). Measured on that sibling, not on this file.
 - Build recipe: [the-shop/qwen38-flashnext-hybrid-recipe](https://github.com/the-shop/qwen38-flashnext-hybrid-recipe)

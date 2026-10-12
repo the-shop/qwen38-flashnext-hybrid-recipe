@@ -6,7 +6,7 @@ Recipe repo for a requantization of a 177B/A10B MoE. No weights here — see REA
 ## Releases
 
 - Releases are **annotated git tags** `vMAJOR.MINOR.PATCH` on `main`. The current release is
-  `v0.1.0`.
+  `v0.3.0`.
 - Every release has a matching entry in `CHANGELOG.md`, written before the tag.
 - Never force-push `main`. Never move or delete a published tag; fix forward with a new
   PATCH release.

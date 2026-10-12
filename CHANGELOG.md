@@ -2,7 +2,9 @@
 
 All notable changes to this recipe repository. Versions are annotated git tags on `main`.
 
-## Unreleased
+## v0.3.0 (2026-10-12)
+
+v0.2.0 was not released from this repository; the number follows the TensorFold fork.
 
 - **Reproduction:** `REPRODUCE.md` gives the exact command chain from the source checkpoint to the
   shipped shards (tool commits, every `--include-weights` / `--exclude-weights` argument, thread
@@ -20,9 +22,15 @@ All notable changes to this recipe repository. Versions are annotated git tags o
 - **Sibling runtime:** README section for the MLX 8-bit sibling on the-shop/TensorFold v0.3.0
   (install pinned to `@v0.3.0`, launch with the opt-in `TF_PREFILL_LAYER_MAJOR=1`), with the
   2026-10-12 measurements against v0.2.0: cold 24K-token prompt 292-323 s to 33-39 s, identical
-  tokens on all 32 measured replies, peak process footprint 87.9 GB under the 84 GiB limit.
+  tokens on all 32 measured replies, peak process footprint 87.7 GB sampled (kernel peak 87.9 GB)
+  under the 84 GiB limit, above the 60-80 GB the setup aims for (about 40 GB of 128 GB left for other
+  work).
   Labelled as sibling figures, not this file's; the 2026-10-10 v0.1.0 sibling figures are marked
   as a different configuration.
+- **Sibling licence and credits:** the-shop/TensorFold is described as MIT with Apache-2.0 portions
+  (three fixes ported from ashhart/TensorFold after its Apache-2.0 relicense: `17e6390f`, `e2a9ab01`,
+  `05b25ea5`), and the v0.3.0 ideas credited to oMLX (Apache-2.0) and strata-mlx (MIT) are named. The
+  sibling measurements cite TensorFold v0.3.0 rather than a commit.
 - **Attribution:** the F16 conversion on the #27742 tree (`6c84c7d5`) is now recorded, not
   inferred (`docs/ATTRIBUTION.md`).
 

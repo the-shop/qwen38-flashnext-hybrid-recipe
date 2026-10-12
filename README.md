@@ -112,9 +112,15 @@ this first.
 [`the-shop/MLXFW-Qwen3.8-Flash-Next-Heretic-MLX-8bit`](https://huggingface.co/the-shop/MLXFW-Qwen3.8-Flash-Next-Heretic-MLX-8bit)
 (same parent weights, different format and runtime), served by
 [the-shop/TensorFold](https://github.com/the-shop/TensorFold), the-shop's fork of
-[ashhart/TensorFold](https://github.com/ashhart/TensorFold) at v0.3.6.3 (MIT; upstream is
-MIT through 0.5.0 and Apache-2.0 from 0.6.0). It keeps a fixed expert pool in RAM and streams
-the remaining experts from the internal SSD. Launch scripts and the full measurement history live in
+[ashhart/TensorFold](https://github.com/ashhart/TensorFold) at v0.3.6.3. The fork is MIT with
+Apache-2.0 portions: upstream is MIT through 0.5.0 and Apache-2.0 from 0.6.0, and three fixes are
+ported from it after the relicense (indexer pricing, `17e6390f`; refusing checkpoint captures,
+`e2a9ab01`; stale partial snapshot cleanup, `05b25ea5`; see its `THIRD_PARTY_NOTICES.md`). v0.3.0's
+layer-major prefill and page-cache-safe expert reads credit ideas from
+[oMLX](https://github.com/jundot/omlx) by jundot (Apache-2.0) and
+[strata-mlx](https://github.com/yibie/strata-mlx) by yibie (MIT); no code was copied from either.
+TensorFold keeps a fixed expert pool in RAM and streams the remaining experts from the internal SSD.
+Launch scripts and the full measurement history live in
 [`the-shop/mlxfw-qwen38-flashnext-q8`](https://github.com/the-shop/mlxfw-qwen38-flashnext-q8).
 
 ```sh
@@ -132,9 +138,9 @@ below needs it: prompt chunks run through each layer as a group, so the SSD expe
 filled once per layer per group instead of once per layer per chunk. Replies, caches and saved prompt
 states are bit for bit those of chunk-by-chunk prefill.
 
-**Measured 2026-10-12**, M5 Max 128 GB, commit `466a14b0` (the tree prepared as v0.3.0) against
-v0.2.0 (`c2572db6`), the launch above on both (the variable is a no-op on v0.2.0), page cache
-evicted before every server start, 2 repetitions per build. Ranges are min-max over the
+**Measured 2026-10-12**, M5 Max 128 GB, TensorFold v0.3.0 (the tag differs from the measured code
+only in the version number, comments, tests, docs and licence notices) against v0.2.0, the launch
+above on both (the variable is a no-op on v0.2.0), page cache evicted before every server start, 2 repetitions per build. Ranges are min-max over the
 repetitions; medians in brackets. Follow-ups ran on the same warm server after the two cold
 prompts.
 
@@ -159,9 +165,11 @@ prompts.
   18 GB); 8.1 GB of other model files stayed cached.
 - **Fresh server:** the first follow-up on a newly started v0.3.0 server, resuming its saved
   system block from disk (21,889 / 21,766 tokens), took 4.85 s (one run).
-- **Memory:** expert pool 60 GiB, the rest of the experts on SSD. Peak process footprint (kernel
-  lifetime peak) 87.9 GB (81.8 GiB) on v0.3.0 against 87.1 GB on v0.2.0, 2.3 GB under the
-  84 GiB (90.19 GB) limit; MLX peak 80.3-84.2 GB. Swap stayed at 7.3-8.2 GB for the whole run.
+- **Memory:** expert pool 60 GiB, the rest of the experts on SSD. Peak process footprint 87.7 GB
+  on v0.3.0 (highest 5-second sample; kernel lifetime peak 87.9 GB, 81.8 GiB) against 87.1 GB on
+  v0.2.0, under the 84 GiB (90.19 GB) limit; MLX peak 80.3-84.2 GB. That is above the 60-80 GB this
+  setup aims for and leaves about 40 GB of the 128 GB for other work; lighter launches were not
+  measured on v0.3.0. Swap stayed at 7.3-8.2 GB for the whole run.
 - **Without the flag** (separate run the same day, v0.3.0 tree, one repetition): the cold
   24,015-token prompt took 33.5 s with `TF_PREFILL_LAYER_MAJOR=1` and 152.8 s with it off and
   window reuse off, reading 136 GB vs 1,450 GB of experts. Cold TTFT with v0.3.0's default
