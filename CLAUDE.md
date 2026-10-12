@@ -57,7 +57,8 @@ Before writing anything public — model card, README, commit message, post, iss
 A rebuild that reproduces those tables and the byte count has reproduced the model.
 **`REPRODUCE.md` is the recorded command chain** (from the build session's command log): every
 `--include-weights` / `--exclude-weights` string, thread count, tool commit and intermediate
-sha256. It has not been re-run end to end; say so whenever citing it.
+sha256. On 2026-10-10 every step was rebuilt from the kept inputs and matched byte for byte,
+step by step from stored outputs rather than as one unbroken run; say so whenever citing it.
 
 `scripts/quant-heretic-hybrid.sh` is **step 3 only** of the q4lean chain (it builds
 `Hybrid-f16.gguf`, PLE table still F16). Do not present its strings as the whole recipe; the
@@ -69,8 +70,10 @@ q4ple / q4lean2 / q4lean5 passes in `REPRODUCE.md` follow it.
 - `--kv-unified` with slots>1 silently disables QSA. Check this first when throughput looks wrong.
 - Stock llama.cpp (post-#27742) **loads** this GGUF — verified by loading, see `docs/STOCK-LOAD.md`.
   **Rebuilding** the quant still needs patch 7; stock `--include-weights` only filters the imatrix.
-- There is no single q4lean5 build script; the per-step commands are in `REPRODUCE.md`. The chain
-  is unverified until a rebuild reproduces the byte count. Say so whenever citing it.
+- There is no single q4lean5 build script; the per-step commands are in `REPRODUCE.md`. Every
+  step was rebuilt byte for byte on 2026-10-10, step by step from stored outputs.
+- TensorFold figures in this repo are measured on the **MLX 8-bit sibling**, not on q4lean5.
+  Label them as sibling figures with their TensorFold version and date.
 
 ## Hygiene
 

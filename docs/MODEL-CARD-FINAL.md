@@ -31,7 +31,9 @@ How this quant was built, what was measured, and which claims survived scrutiny:
 
 Includes the exact tensor→type map read from the shipped header, the llama.cpp patch needed to
 *rebuild* it (serving needs no patch), a claims audit separating what held from what was retracted,
-and the provenance chain verified by sha256.
+and the provenance chain verified by sha256. On 2026-10-10 every build step was rebuilt from the
+kept inputs with the recorded commands and matched byte for byte, through the three shards in this
+repo (step by step from stored outputs, not one unbroken run).
 
 ## Quickstart
 
@@ -160,7 +162,10 @@ additional rights.
 - Q8_0 GGUF of the same weights:
   [the-shop/MLXFW-Qwen3.8-Flash-Next-Heretic-Q8_0](https://huggingface.co/the-shop/MLXFW-Qwen3.8-Flash-Next-Heretic-Q8_0)
 - MLX 8-bit of the same weights, for TensorFold with SSD expert streaming:
-  [the-shop/MLXFW-Qwen3.8-Flash-Next-Heretic-MLX-8bit](https://huggingface.co/the-shop/MLXFW-Qwen3.8-Flash-Next-Heretic-MLX-8bit)
+  [the-shop/MLXFW-Qwen3.8-Flash-Next-Heretic-MLX-8bit](https://huggingface.co/the-shop/MLXFW-Qwen3.8-Flash-Next-Heretic-MLX-8bit).
+  On [the-shop/TensorFold](https://github.com/the-shop/TensorFold) v0.3.0 with the opt-in
+  `TF_PREFILL_LAYER_MAJOR=1`, a cold 24K-token prompt took 33-39 s against 292-323 s on v0.2.0
+  (2026-10-12, M5 Max 128 GB, identical tokens). Measured on that sibling, not on this file.
 - Build recipe: [the-shop/qwen38-flashnext-hybrid-recipe](https://github.com/the-shop/qwen38-flashnext-hybrid-recipe)
 - MLX/TensorFold tooling: [the-shop/mlxfw-qwen38-flashnext-q8](https://github.com/the-shop/mlxfw-qwen38-flashnext-q8)
 

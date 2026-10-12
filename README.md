@@ -22,6 +22,8 @@ Related releases by the-shop (same parent weights, different formats):
 - HF: [`the-shop/MLXFW-Qwen3.8-Flash-Next-Heretic-Q8_0`](https://huggingface.co/the-shop/MLXFW-Qwen3.8-Flash-Next-Heretic-Q8_0)
 - HF: [`the-shop/MLXFW-Qwen3.8-Flash-Next-Heretic-MLX-8bit`](https://huggingface.co/the-shop/MLXFW-Qwen3.8-Flash-Next-Heretic-MLX-8bit)
 - GitHub: [`the-shop/mlxfw-qwen38-flashnext-q8`](https://github.com/the-shop/mlxfw-qwen38-flashnext-q8)
+- Runtime for the MLX 8-bit sibling: [`the-shop/TensorFold`](https://github.com/the-shop/TensorFold) `v0.3.0`
+  (see [the sibling section](#sibling-mlx-8-bit-on-the-shoptensorfold-v030) below; those figures are not this file's)
 
 This repository is the *recipe*, not the release: how the quant was built, what was measured, and
 which claims survived scrutiny.
@@ -35,8 +37,10 @@ The winner, `q4lean5`, was built in several passes. The exact commands, includin
 recovered from the build session's command log and are in **[`REPRODUCE.md`](REPRODUCE.md)**,
 together with the sha256 and byte size of every intermediate that still exists. (v0.1.0 said
 these arguments were never recorded; they were in the session log, not in the quantize logs.)
-The full chain has **not** been re-run end to end, so it stays unverified until a rebuild
-reproduces the byte count.
+On 2026-10-10 every step was rebuilt from the kept inputs with the recorded commands and every
+output matched its recorded sha256 and byte size, including the 101,488,511,616 B q4lean5 and
+all three release shards. Each step ran from the stored output of the step before it, not as
+one unbroken run; details and the verified / inferred split are in `REPRODUCE.md`.
 
 ## Lineage
 
@@ -55,7 +59,7 @@ Exact commands per step: [`REPRODUCE.md`](REPRODUCE.md).
 
 | step | input | output | ftype | bytes |
 |---|---|---|---|---|
-| 3-pass hybrid (`scripts/quant-heretic-hybrid.sh 12`) | F16.gguf | Hybrid-f16.gguf | — | ~180 GB **(deleted: VOID-ARCH)** |
+| 3-pass hybrid (`scripts/quant-heretic-hybrid.sh 12`) | F16.gguf | Hybrid-f16.gguf | — | 180,355,022,976 (2026-10-10 rebuild; original deleted unhashed) |
 | PLE table F16→q4_0 (`--include-weights per_layer_token_embd`) | Hybrid-f16.gguf | q4ple.gguf | Q4_0 | 106,754,669,696 |
 | pass A: gate/up q4_K→q4_0 | q4ple.gguf | .tA.gguf | Q4_0 | — |
 | pass B: dense/emb/lm_head→q8_0, exclude experts+PLE | .tA.gguf | q4lean2.gguf | Q8_0 | 102,523,604,096 |
@@ -64,7 +68,8 @@ Exact commands per step: [`REPRODUCE.md`](REPRODUCE.md).
 Q6_K 423 · F32 388 · F16 169 · Q8_0 99 · Q4_0 145 (q4lean5, read from the shipped header; the pre-Q6_K tier was Q8_0 522 — that is q4lean2's census, not the winner's)
 
 **The winner descends from an artifact that was deleted.** Reproducing from source
-means rebuilding the 180 GB `Hybrid-f16.gguf` intermediate first.
+means rebuilding the 180 GB `Hybrid-f16.gguf` intermediate first. The 2026-10-10 rebuild did
+that, and step 4 on the rebuilt file reproduced q4ple byte for byte.
 
 ## Why the format looks like this
 
@@ -100,6 +105,73 @@ scripts/serve-flashnext-hybrid.sh
 **`--kv-unified` with SLOTS>1 silently disables QSA** and runs dense attention. This
 invalidated an entire earlier measurement set — if your throughput looks wrong, check
 this first.
+
+## Sibling: MLX 8-bit on the-shop/TensorFold v0.3.0
+
+**Not this file.** Everything in this section was measured on the MLX 8-bit sibling,
+[`the-shop/MLXFW-Qwen3.8-Flash-Next-Heretic-MLX-8bit`](https://huggingface.co/the-shop/MLXFW-Qwen3.8-Flash-Next-Heretic-MLX-8bit)
+(same parent weights, different format and runtime), served by
+[the-shop/TensorFold](https://github.com/the-shop/TensorFold), the-shop's fork of
+[ashhart/TensorFold](https://github.com/ashhart/TensorFold) at v0.3.6.3 (MIT; upstream is
+MIT through 0.5.0 and Apache-2.0 from 0.6.0). It keeps a fixed expert pool in RAM and streams
+the remaining experts from the internal SSD. Launch scripts and the full measurement history live in
+[`the-shop/mlxfw-qwen38-flashnext-q8`](https://github.com/the-shop/mlxfw-qwen38-flashnext-q8).
+
+```sh
+python3 -m venv .venv && . .venv/bin/activate      # Python 3.11+
+pip install "tensorfold[ssd] @ git+https://github.com/the-shop/TensorFold.git@v0.3.0" "huggingface_hub>=0.34"
+hf download the-shop/MLXFW-Qwen3.8-Flash-Next-Heretic-MLX-8bit --local-dir flashnext-q8
+
+TENSORFOLD_MEMORY_LIMIT_GB=84 TF_PREFILL_LAYER_MAJOR=1 \
+tensorfold serve flashnext-q8 --ssd-experts 60 --ple-on-ssd --context 77824 --parallel 1 \
+  --persist-turns --checkpoint-last-user
+```
+
+`TF_PREFILL_LAYER_MAJOR=1` is **opt-in (off by default in v0.3.0)** and the 33-39 s cold figure
+below needs it: prompt chunks run through each layer as a group, so the SSD expert window is
+filled once per layer per group instead of once per layer per chunk. Replies, caches and saved prompt
+states are bit for bit those of chunk-by-chunk prefill.
+
+**Measured 2026-10-12**, M5 Max 128 GB, commit `466a14b0` (the tree prepared as v0.3.0) against
+v0.2.0 (`c2572db6`), the launch above on both (the variable is a no-op on v0.2.0), page cache
+evicted before every server start, 2 repetitions per build. Ranges are min-max over the
+repetitions; medians in brackets. Follow-ups ran on the same warm server after the two cold
+prompts.
+
+| request | prompt / cached tokens | v0.2.0 TTFT | v0.3.0 TTFT |
+|---|---|---|---|
+| cold prompt, new server | 24,015 / 0 | 292.0-323.3 s (307.6) | **33.3-38.8 s** (36.0) |
+| cold prompt, different first line | 24,046 / 0 | 314.0-323.5 s (318.7) | **31.8-37.8 s** (34.8) |
+| follow-up, warm server | 21,889 / 21,766 | 5.25-5.43 s | 2.85-2.90 s |
+| follow-up, warm server | 24,011 / 23,814 | 6.12-6.88 s | 3.27-3.44 s |
+| follow-up, warm server | 24,006 / 23,814 | 5.80-6.57 s | 2.86-3.06 s |
+| follow-up, 1,467 new tokens | 25,281 / 23,814 | 27.2-29.9 s | 7.26-8.07 s |
+| follow-up, 648 new tokens | 25,403 / 24,755 | 15.8-16.6 s | 4.84-5.01 s |
+| follow-up, 245 new tokens | 25,467 / 25,222 | 7.41-8.77 s | 2.76-2.91 s |
+
+- **Identical tokens:** all 32 measured replies (8 requests x 2 repetitions x 2 builds) have the
+  same token sha256 on v0.2.0 and v0.3.0.
+- **Decode** (replies capped at 256 tokens after a ~25K-token prompt): medians 15.0, 23.4 and
+  22.9 tok/s on v0.3.0 against 15.0, 19.7 and 21.6 on v0.2.0, flat to +19%. 32-token replies are dominated by draft
+  acceptance and pool warmth and are not quoted as decode speed.
+- **SSD reads:** a cold 24K-token prompt read 135.9 GB of experts on v0.3.0 against 1,452.1 GB on
+  v0.2.0. After it, about 25 MB of expert-file pages stayed in the page cache (v0.2.0: about
+  18 GB); 8.1 GB of other model files stayed cached.
+- **Fresh server:** the first follow-up on a newly started v0.3.0 server, resuming its saved
+  system block from disk (21,889 / 21,766 tokens), took 4.85 s (one run).
+- **Memory:** expert pool 60 GiB, the rest of the experts on SSD. Peak process footprint (kernel
+  lifetime peak) 87.9 GB (81.8 GiB) on v0.3.0 against 87.1 GB on v0.2.0, 2.3 GB under the
+  84 GiB (90.19 GB) limit; MLX peak 80.3-84.2 GB. Swap stayed at 7.3-8.2 GB for the whole run.
+- **Without the flag** (separate run the same day, v0.3.0 tree, one repetition): the cold
+  24,015-token prompt took 33.5 s with `TF_PREFILL_LAYER_MAJOR=1` and 152.8 s with it off and
+  window reuse off, reading 136 GB vs 1,450 GB of experts. Cold TTFT with v0.3.0's default
+  settings (flag off, window reuse on) was not measured.
+- **Not measured on v0.3.0:** the older `LIMIT=76` / 16K-context launch and pool sizes other
+  than 60 GiB.
+
+The earlier sibling figures (2026-10-10, TensorFold v0.1.0, `LIMIT=76`, 16K context, short
+prompts: 23.0-27.2 tok/s on new prompts with a 60 GiB pool) were measured on a different
+configuration and are not comparable with the table above.
 
 ## Runtime requirements
 

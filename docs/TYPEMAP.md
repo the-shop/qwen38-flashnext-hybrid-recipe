@@ -59,8 +59,8 @@ header in the q4lean5 quantize log (not shipped).
 ## Two traps this exposes
 
 **The PLE table is Q4_0 in q4lean, not F16.** `scripts/quant-heretic-hybrid.sh` keeps it F16
-because it is only the **first step** of the q4lean chain: it builds `Hybrid-f16.gguf` (since
-deleted as VOID-ARCH), and the next step (q4ple) takes `per_layer_token_embd` to Q4_0. Its
+because it is only the **first step** of the q4lean chain: it builds `Hybrid-f16.gguf` (the original
+was deleted unhashed; the 2026-10-10 rebuild is 180,355,022,976 B), and the next step (q4ple) takes `per_layer_token_embd` to Q4_0. Its
 `--include-weights` strings are q4lean's step 3, not the whole recipe; the later passes change
 the expert gate/up type and the dense tier. Full chain: [`../REPRODUCE.md`](../REPRODUCE.md).
 
@@ -71,9 +71,9 @@ it as `ncols N not divisible by 256 ... falling back`.
 
 ## Status
 
-The chain in `REPRODUCE.md` is the recorded command sequence, but it has not been re-run end to
-end, so it is unverified until a rebuild reproduces the byte count. This type map, by contrast,
-is measured from the shipped files. A rebuild that reproduces **these tables** has reproduced the
+The chain in `REPRODUCE.md` is the recorded command sequence. On 2026-10-10 every step was
+rebuilt from the kept inputs and matched its recorded sha256 and byte count, step by step from
+stored outputs rather than as one unbroken run. This type map is measured from the shipped files. A rebuild that reproduces **these tables** has reproduced the
 model, whatever arguments get used to reach it.
 
 ## Rebuild acceptance bar

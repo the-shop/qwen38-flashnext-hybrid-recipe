@@ -11,7 +11,18 @@ All notable changes to this recipe repository. Versions are annotated git tags o
 - **Correction:** v0.1.0 said the literal quantize arguments were never recorded and that
   `scripts/quant-heretic-hybrid.sh` is a different recipe. Both were wrong: the arguments were in
   the session log, and that script is step 3 of the q4lean chain (README, `docs/TYPEMAP.md`,
-  repo rules updated). The chain is still not re-run end to end.
+  repo rules updated).
+- **Rebuild:** on 2026-10-10 every step was rebuilt from the kept inputs with the recorded
+  commands; every output, including q4lean5 and the three release shards, matched its recorded
+  sha256 and byte size (`REPRODUCE.md`). Each step ran from the stored output of the step before
+  it, not as one unbroken run. README, `docs/TYPEMAP.md` and the repo rules no longer call the
+  chain unverified, and the rebuilt `Hybrid-f16.gguf` size replaces the "deleted" note.
+- **Sibling runtime:** README section for the MLX 8-bit sibling on the-shop/TensorFold v0.3.0
+  (install pinned to `@v0.3.0`, launch with the opt-in `TF_PREFILL_LAYER_MAJOR=1`), with the
+  2026-10-12 measurements against v0.2.0: cold 24K-token prompt 292-323 s to 33-39 s, identical
+  tokens on all 32 measured replies, peak process footprint 87.9 GB under the 84 GiB limit.
+  Labelled as sibling figures, not this file's; the 2026-10-10 v0.1.0 sibling figures are marked
+  as a different configuration.
 - **Attribution:** the F16 conversion on the #27742 tree (`6c84c7d5`) is now recorded, not
   inferred (`docs/ATTRIBUTION.md`).
 
