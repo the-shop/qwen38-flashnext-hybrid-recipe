@@ -215,7 +215,7 @@ patches/script-drift.patch             historical diff (bin/ paths) of the serve
                                        behind the published numbers; already applied in scripts/
 scripts/                               quantize, serve, bench, exactness tooling
 LICENSE                                Qwen Community License 1.0 (weights), shipped verbatim
-LICENSE-CODE                           MIT, for the scripts and patches in this repo
+LICENSE-CODE                           MITNC-1.0, for the scripts and patches in this repo
 docs/                                  provenance, claims audit, stock-load and pre-flight
                                        verification, span investigation, risk, model card
 ```
@@ -235,7 +235,7 @@ holds **only while no third party gets access** to the model, its outputs or its
 
 This is a summary, not legal advice; the `LICENSE` text governs.
 
-**This repository's scripts and patches** are MIT-licensed (`LICENSE-CODE`). The **weights** are
+**This repository's scripts and patches** are licensed under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE-CODE) ([the-shop/mitnc](https://github.com/the-shop/mitnc)). The **weights** are
 under the Qwen Community License 1.0 (`LICENSE`).
 
 ## Running these scripts
